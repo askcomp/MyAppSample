@@ -1,12 +1,11 @@
 ﻿namespace Patterns.Strategy;
-public class NotificationService(IEnumerable<IMessageSender> strategies)
+public class NotificationService(IMessageSenderFactory factory)
 {
-    private readonly Dictionary<string, IMessageSender> _strategies 
-        = strategies.ToDictionary(s => s.ProviderName, s => s);
-
+    private readonly IMessageSenderFactory _factory = factory;
     public string SendNotification(string providerName, string message)
     { 
-        if (_strategies.TryGetValue(providerName, out var sender))
+        var sender = _factory.Get(providerName);
+        if (sender != null)
         {
             sender.Send(message);
             return $"Notification sent via {providerName}";
