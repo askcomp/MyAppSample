@@ -1,15 +1,13 @@
-﻿namespace Patterns.Strategy;
-public class NotificationService(Func<string, IMessageSender?> resolver)
+﻿using Microsoft.Extensions.DependencyInjection;
+
+namespace Patterns.Strategy;
+public class NotificationService(IServiceProvider serviceProvider)
 {
-    private readonly Func<string, IMessageSender?> _resolver = resolver;
-    public string SendNotification(string providerName, string message)
+    private readonly IServiceProvider _serviceProvider = serviceProvider;
+
+    public void SendNotification(string providerName, string message)
     { 
-        var sender = _resolver(providerName);
-        if (sender != null)
-        {
-            sender.Send(message);
-            return $"Notification sent via {providerName}";
-        }
-        return $"No strategy found for {providerName}";
+        var sender = _serviceProvider.GetRequiredKeyedService<IMessageSender>(providerName);
+        sender?.Send(message);
     }
 }
