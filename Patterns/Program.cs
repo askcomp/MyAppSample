@@ -7,7 +7,20 @@ var builder = Host.CreateApplicationBuilder();
 builder.Services.AddTransient<IMessageSender, SmsSender>();
 builder.Services.AddTransient<IMessageSender, EmailSender>();
 
-builder.Services.AddTransient<IMessageSenderFactory, MessageSenderFactory>();
+builder.Services.AddSingleton<Func<string, IMessageSender?>>(sp =>
+{ 
+    var senders = sp.GetServices<IMessageSender>();
+    var map = senders.ToDictionary
+        (s => s.ProviderName);
+
+
+    return provider =>
+    {
+        map.TryGetValue(provider, out var sender);
+        return sender;
+    };
+});
+
 builder.Services.AddTransient<NotificationService>();
 
 var app = builder.Build();
