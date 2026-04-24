@@ -7,6 +7,12 @@ var builder = Host.CreateApplicationBuilder();
 builder.Services.AddKeyedTransient<IMessageSender, SmsSender>("SMS");
 builder.Services.AddKeyedTransient<IMessageSender, EmailSender>("EMAIL");
 
+builder.Services.AddTransient<Func<string, IMessageSender>>(sp =>
+{
+    return key =>
+        sp.GetRequiredKeyedService<IMessageSender>(key);
+});
+
 
 builder.Services.AddTransient<NotificationService>();
 
